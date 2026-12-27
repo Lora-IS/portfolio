@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const doc = document, root = doc.documentElement, $ = s => doc.querySelector(s), $$ = s => [...doc.querySelectorAll(s)];
-  const calm = matchMedia('(prefers-reduced-motion: reduce)'), small = matchMedia('(max-width:900px)');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), small = matchMedia('(max-width:900px)'), phone = matchMedia('(max-width:600px)');
   const ar = () => root.lang === 'ar', tr = (e, a) => ar() ? a : e;
   const views = new Map($$('.view').map(v => [v.dataset.view, v])), order = [...views.keys()];
   const orbit = $('#orbit'), items = $$('#orbit li'), ring = $('#ring'), core = $('#core'), fab = $('#fab'), scrim = $('#scrim');
@@ -40,7 +40,7 @@
     from._y = from.scrollTop; current = key;
     to.hidden = false; to.scrollTop = back ? to._y || 0 : 0;
     const p = origin || centre(section(key === 'home' || back ? was : key)); origin = null;
-    mark(key); paint(to); place(); dots.wake();
+    mark(key); paint(to); place(); settle(); root.dataset.at = section(key); dots.wake();
     orbit.classList.add('moving'); clearTimeout(go.t); go.t = setTimeout(() => orbit.classList.remove('moving'), 620);
     const done = () => { views.forEach((v, k) => { if (k !== current) v.hidden = true; v.style.zIndex = ''; }); if (!back) to.querySelector('h1').focus({ preventScroll: true }); };
     if (calm.matches || !to.animate) return done();
@@ -55,6 +55,9 @@
     main.finished.then(() => { if (running[0] !== main) return; running = []; main.cancel(); outer.cancel(); done(); }, () => {});
     if (running[0] === main) main.onfinish = null;
   }
+  /* On phones the control shrinks to one circle as soon as you start reading */
+  const settle = () => root.classList.toggle('reading', views.get(current).scrollTop > 24);
+  views.forEach(v => v.addEventListener('scroll', () => { if (v === views.get(current)) settle(); }, { passive: true }));
   const centre = s => { const li = items[Math.max(0, SEC.indexOf(s))], r = (small.matches ? fab : li.firstElementChild).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
 
   doc.addEventListener('click', e => {
@@ -165,10 +168,10 @@
   $('#langBtn').addEventListener('click', () => { root.lang = ar() ? 'en' : 'ar'; root.dir = ar() ? 'rtl' : 'ltr'; try { localStorage.setItem('lura-lang', root.lang); } catch (e) { /* private mode */ } dress(); place(true); });
   function dress() { mark(current); dots.text(); certs(); paint(views.get(current)); $('#langBtn').setAttribute('aria-label', tr('Switch to Arabic', 'التبديل إلى الإنجليزية')); }
 
-  let sm = small.matches;
-  addEventListener('resize', () => { if (sm !== small.matches) { sm = small.matches; fan(false); $$('[data-done]').forEach(e => delete e.dataset.done); paint(views.get(current)); } place(true); });
+  let sm = small.matches + '' + phone.matches;
+  addEventListener('resize', () => { const n = small.matches + '' + phone.matches; if (sm !== n) { sm = n; fan(false); $$('[data-done]').forEach(e => delete e.dataset.done); paint(views.get(current)); } place(true); });
 
   /* ── Start on whichever page the link points to ─────────────── */
-  current = parse(); views.forEach((v, k) => { v.hidden = k !== current; });
+  current = parse(); root.dataset.at = section(current); views.forEach((v, k) => { v.hidden = k !== current; });
   dress(); place(true); dots.wake(); root.classList.add('ready');
 })();

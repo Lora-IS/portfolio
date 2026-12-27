@@ -3,7 +3,9 @@
 (function () {
   'use strict';
   const doc = document, ar = () => doc.documentElement.lang === 'ar', tr = (e, a) => ar() ? a : e;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)'), narrow = matchMedia('(max-width:900px)');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), narrow = matchMedia('(max-width:900px)'), phone = matchMedia('(max-width:600px)');
+  const touch = !matchMedia('(hover:hover)').matches;
+  const z = (a, b) => phone.matches ? b : a; // desktop value, phone value
   const C = { bg: '#171A13', up: '#20241A', up2: '#2A2F22', rule: '#3C4130', fg: '#EFEBDD', dim: '#B2B2A0', acc: '#EBA46F', sup: '#94A376' };
   const S = (n, a = {}, t) => { const e = doc.createElementNS('http://www.w3.org/2000/svg', n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; };
   const svg = (w, h, a = {}) => S('svg', { viewBox: `0 0 ${w} ${h}`, ...a });
@@ -59,8 +61,13 @@
     ['Approved or returned', 'اعتماد أو إعادة', 'and everyone can see which', 'والحالة واضحة للجميع'],
   ]);
   V['flow-grad'] = el => {
-    const s = svg(640, 330), box = (x, y, w, a, b, hot) => { const g = S('g'); g.append(S('rect', { x, y, width: w, height: 66, rx: 10, fill: C.bg, stroke: hot ? C.acc : C.rule, 'stroke-width': 1.5 }), S('text', { x: x + w / 2, y: y + 29, 'text-anchor': 'middle', 'font-size': 17, class: 'num' }, a), S('text', { x: x + w / 2, y: y + 50, 'text-anchor': 'middle', 'font-size': 13.5, style: 'fill:' + C.dim }, b)); return g; };
+    const s = z(svg(640, 330), svg(340, 372)), box = (x, y, w, a, b, hot) => { const g = S('g'); g.append(S('rect', { x, y, width: w, height: 66, rx: 10, fill: C.bg, stroke: hot ? C.acc : C.rule, 'stroke-width': 1.5 }), S('text', { x: x + w / 2, y: y + 29, 'text-anchor': 'middle', 'font-size': 17, class: 'num' }, a), S('text', { x: x + w / 2, y: y + 50, 'text-anchor': 'middle', 'font-size': 13.5, style: 'fill:' + C.dim }, b)); return g; };
     const line = d => S('path', { d, fill: 'none', stroke: C.sup, 'stroke-width': 1.5 });
+    if (phone.matches) {
+      s.append(line('M170 66V100'), line('M140 166C140 186 83 180 83 200'), line('M200 166C200 186 257 180 257 200'), line('M257 266V300'));
+      s.append(box(70, 1, 200, tr('Student', 'الطالب'), tr('Arabic or English', 'عربي أو إنجليزي')), box(70, 100, 200, 'PHP', tr('15+ pages', '+15 صفحة')), box(2, 200, 162, 'MySQL', tr('projects, reviews', 'المشاريع والتقييمات')), box(176, 200, 162, 'GradBot', 'Flask', 1), box(176, 300, 162, 'OpenAI API', tr('ideas and feedback', 'أفكار وملاحظات')));
+      return el.append(s);
+    }
     s.append(line('M180 163H230'), line('M400 145C430 145 420 63 460 63'), line('M400 180C430 180 420 263 460 263'), line('M545 230V204'));
     s.append(box(10, 130, 170, tr('Student', 'الطالب'), tr('Arabic or English', 'عربي أو إنجليزي')), box(230, 130, 170, 'PHP', tr('15+ pages', '+15 صفحة')), box(460, 30, 170, 'MySQL', tr('projects, reviews', 'المشاريع والتقييمات')), box(460, 230, 170, 'GradBot', 'Flask', 1), box(460, 138, 170, 'OpenAI API', tr('ideas and feedback', 'أفكار وملاحظات')));
     el.append(s);
@@ -80,8 +87,8 @@
   V['nabd-leak'] = el => {
     const s = svg(400, 330), D = [[94.3, tr('With leak', 'مع التسرّب')], [86.8, tr('Same model,', 'النموذج نفسه'), tr('clean text', 'على نص نظيف')], [87.6, tr('Retrained', 'بعد إعادة'), tr('on clean text', 'التدريب')]];
     const Y = v => 262 - (v - 50) / 50 * 225;
-    [50, 75, 100].forEach(v => s.append(S('line', { x1: 40, x2: 396, y1: Y(v), y2: Y(v), stroke: C.rule }), S('text', { x: 32, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 13, style: 'fill:' + C.dim }, v)));
-    D.forEach(([v, a, b], i) => { const x = 62 + i * 116, w = 78; s.append(S('rect', { x, y: Y(v), width: w, height: Y(50) - Y(v), rx: 4, fill: i === 0 ? 'none' : i === 2 ? C.acc : C.sup, stroke: i ? 'none' : C.dim, 'stroke-dasharray': '5 4', 'stroke-width': 1.5 }), S('text', { x: x + w / 2, y: Y(v) - 9, 'text-anchor': 'middle', 'font-size': 20, class: 'num' }, v + '%'), S('text', { x: x + w / 2, y: 286, 'text-anchor': 'middle', 'font-size': 14 }, a)); if (b) s.append(S('text', { x: x + w / 2, y: 305, 'text-anchor': 'middle', 'font-size': 14 }, b)); });
+    [50, 75, 100].forEach(v => s.append(S('line', { x1: 40, x2: 396, y1: Y(v), y2: Y(v), stroke: C.rule }), S('text', { x: 32, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': z(13, 15), style: 'fill:' + C.dim }, v)));
+    D.forEach(([v, a, b], i) => { const x = 62 + i * 116, w = 78; s.append(S('rect', { x, y: Y(v), width: w, height: Y(50) - Y(v), rx: 4, fill: i === 0 ? 'none' : i === 2 ? C.acc : C.sup, stroke: i ? 'none' : C.dim, 'stroke-dasharray': '5 4', 'stroke-width': 1.5 }), S('text', { x: x + w / 2, y: Y(v) - 9, 'text-anchor': 'middle', 'font-size': 20, class: 'num' }, v + '%'), S('text', { x: x + w / 2, y: 286, 'text-anchor': 'middle', 'font-size': z(14, 15.5) }, a)); if (b) s.append(S('text', { x: x + w / 2, y: z(305, 307), 'text-anchor': 'middle', 'font-size': z(14, 15.5) }, b)); });
     el.append(s);
   };
   V['nabd-matrix'] = el => {
@@ -131,7 +138,7 @@
         r.ondragover = e => { e.preventDefault(); r.classList.add('over'); }; r.ondragleave = () => r.classList.remove('over'); r.ondrop = e => { e.preventDefault(); give(i); };
         r.append(id, bar, tk); return r;
       }));
-      out.textContent = sel >= 0 ? tr('Now choose who takes it.', 'اختر الآن من يأخذها.') : now === base ? tr(`Team balance ${now}. Select or drag a task.`, `توازن الفريق ${now}. اختر مهمة أو اسحبها.`) : tr(`Team balance ${base} → ${now}`, `توازن الفريق: من ${base} إلى ${now}`);
+      out.textContent = sel >= 0 ? tr('Now choose who takes it.', 'اختر الآن من يأخذها.') : now === base ? tr(`Team balance ${now}. ${touch ? 'Tap a task to move it.' : 'Select or drag a task.'}`, `توازن الفريق ${now}. ${touch ? 'اضغط مهمة لتنقلها.' : 'اختر مهمة أو اسحبها.'}`) : tr(`Team balance ${base} → ${now}`, `توازن الفريق: من ${base} إلى ${now}`);
       if (focus != null) { const b = rows.querySelector(`[data-k="${focus}"]`); if (b) b.focus({ preventScroll: true }); }
     }
     foot.append(out, btn(tr('Reset', 'إعادة'), () => { at = TASKS.map(t => t[3]); sel = -1; draw(); }, 'btn line-b')); el.append(rows, foot); draw();
@@ -153,8 +160,8 @@
     const pk = H('div', 'picks'), d = H('div', 'dash'), names = ['', ...Object.keys(TV)], chart = H('div', 'tile t8'), side = H('div', 'tile t4'), key = H('p', 'key'), M = tr(['Mar 2017', 'Jul', 'Nov', 'Apr 2018'], ['مارس 2017', 'يوليو', 'نوفمبر', 'أبريل 2018']);
     const K = [tr('Movies', 'أفلام'), tr('Series', 'مسلسلات')]; [[C.sup, K[0]], [C.acc, K[1]]].forEach(([c, t]) => { const i = H('i'); i.style.background = c; key.append(i, H('span', '', t)); });
     function draw(k) {
-      press(pk, k); const D = k ? TV[names[k]] : TVALL, w = narrow.matches ? 420 : 660, s = svg(w, 300), mx = Math.max(...D[0], ...D[1]) * 1.12, X = i => 46 + i / 13 * (w - 58), Y = v => 262 - v / mx * 246;
-      [0, .25, .5, .75, 1].forEach(q => { const val = mx * q; s.append(S('line', { x1: 46, x2: w - 12, y1: Y(val), y2: Y(val), stroke: C.up2 }), S('text', { x: 38, y: Y(val) + 4, 'text-anchor': 'end' }, val >= 1000 ? Math.round(val / 1000) + 'K' : Math.round(val))); });
+      press(pk, k); const D = k ? TV[names[k]] : TVALL, w = phone.matches ? 300 : narrow.matches ? 420 : 660, s = svg(w, 300), mx = Math.max(...D[0], ...D[1]) * 1.12, X = i => z(46, 34) + i / 13 * (w - z(58, 38)), Y = v => 262 - v / mx * 246;
+      [0, .25, .5, .75, 1].forEach(q => { const val = mx * q; s.append(S('line', { x1: z(46, 34), x2: w - z(12, 4), y1: Y(val), y2: Y(val), stroke: C.up2 }), S('text', { x: z(38, 28), y: Y(val) + 4, 'text-anchor': 'end' }, val >= 1000 ? Math.round(val / 1000) + 'K' : Math.round(val))); });
       [[1, C.acc], [0, C.sup]].forEach(([j, c]) => s.append(S('path', { d: area(D[j], X, Y, 262), fill: c, opacity: .16 }), S('path', { d: path(D[j], X, Y), fill: 'none', stroke: c, 'stroke-width': 2.5, 'stroke-linejoin': 'round' })));
       [0, 4, 8, 13].forEach((m, i) => s.append(S('text', { x: X(m), y: 286, 'text-anchor': i === 3 ? 'end' : i ? 'middle' : 'start' }, M[i])));
       chart.replaceChildren(H('h3', '', tr('Viewing sessions per month', 'جلسات المشاهدة شهريًا')), key, s);
@@ -173,18 +180,18 @@
   /* ── Economy: GASTAT figures from the Power BI model, billion SAR ── */
   const ECO = { non: [1580.4, 1757.3, 1867.4, 2004.1, 2121.9, 2213.7, 2240.9, 2296.9, 2374.6, 2470.7, 2411.5, 2601.2, 2875.4, 3039.2, 3205, 3341.1], oil: [1054.3, 1184.6, 1245, 1225.3, 1247.8, 1312.4, 1362.9, 1323.7, 1361.4, 1308.7, 1218.9, 1235.5, 1420.5, 1293.7, 1238.2, 1308.5], gdp: [2768.7, 3094.2, 3272.5, 3368.9, 3504.5, 3667.6, 3730.1, 3774.2, 3896, 3960.4, 3809.7, 4058, 4545, 4569.7, 4690.7, 4906.3] };
   V['eco-lines'] = el => {
-    const w = narrow.matches ? 420 : 1000, s = svg(w, 360), X = i => 56 + i / 15 * (w - 74), Y = v => 318 - v / 3600 * 300, ln = S('line', { y1: 14, y2: 318, stroke: C.dim, 'stroke-dasharray': '3 4' }), pts = [], ctl = H('div', 'ctl'), read = H('div', 'read'), r = H('input'), lab = H('label', '', tr('Year', 'السنة'));
+    const w = phone.matches ? 330 : narrow.matches ? 420 : 1000, s = svg(w, 360), X = i => 56 + i / 15 * (w - 74), Y = v => 318 - v / 3600 * 300, ln = S('line', { y1: 14, y2: 318, stroke: C.dim, 'stroke-dasharray': '3 4' }), pts = [], ctl = H('div', 'ctl'), read = H('div', 'read'), r = H('input'), lab = H('label', '', tr('Year', 'السنة'));
     [0, 1000, 2000, 3000].forEach(v => s.append(S('line', { x1: 56, x2: w - 18, y1: Y(v), y2: Y(v), stroke: C.up2 }), S('text', { x: 46, y: Y(v) + 5, 'text-anchor': 'end', 'font-size': 14, style: 'fill:' + C.dim }, v ? v / 1000 + 'T' : 0)));
     [0, 5, 10, 15].forEach(i => s.append(S('text', { x: X(i), y: 344, 'text-anchor': i === 15 ? 'end' : 'middle', 'font-size': 14, style: 'fill:' + C.dim }, 2010 + i))); s.append(ln);
-    [['oil', C.sup, tr('Oil', 'نفطي')], ['non', C.acc, tr('Non-oil', 'غير نفطي')]].forEach(([k, c, t]) => { s.append(S('path', { d: area(ECO[k], X, Y, 318), fill: c, opacity: .1 }), S('path', { d: path(ECO[k], X, Y), fill: 'none', stroke: c, 'stroke-width': 3, 'stroke-linejoin': 'round' }), S('text', { x: X(2), y: Y(ECO[k][2]) - 16, 'text-anchor': 'middle', 'font-size': 16, class: 'num', style: 'fill:' + c }, t)); const p = S('circle', { r: 6, fill: c }); s.append(p); pts.push([p, k]); });
+    [['oil', C.sup, tr('Oil', 'نفطي')], ['non', C.acc, tr('Non-oil', 'غير نفطي')]].forEach(([k, c, t]) => { s.append(S('path', { d: area(ECO[k], X, Y, 318), fill: c, opacity: .1 }), S('path', { d: path(ECO[k], X, Y), fill: 'none', stroke: c, 'stroke-width': 3, 'stroke-linejoin': 'round' }), S('text', { x: X(z(2, 5)), y: Y(ECO[k][z(2, 5)]) - 16, 'text-anchor': z('middle', 'end'), 'font-size': 16, class: 'num', style: 'fill:' + c }, t)); const p = S('circle', { r: 6, fill: c }); s.append(p); pts.push([p, k]); });
     Object.assign(r, { type: 'range', min: 0, max: 15, value: 15 }); const o = H('output'); lab.append(r, o);
     const draw = () => { const i = +r.value; ln.setAttribute('x1', X(i)); ln.setAttribute('x2', X(i)); pts.forEach(([p, k]) => { p.setAttribute('cx', X(i)); p.setAttribute('cy', Y(ECO[k][i])); }); o.textContent = 2010 + i; const share = (ECO.non[i] / ECO.gdp[i] * 100).toFixed(1); read.replaceChildren(...[[tr('Real GDP', 'الناتج الحقيقي'), (ECO.gdp[i] / 1000).toFixed(2) + 'T'], [tr('Non-oil', 'غير نفطي'), (ECO.non[i] / 1000).toFixed(2) + 'T'], [tr('Non-oil share', 'حصة غير النفطي'), share + '%']].map(([t, v]) => { const d = H('span'); const b = H('b', '', v); b.dir = 'ltr'; d.append(b, t); return d; })); };
     r.oninput = draw; s.onpointermove = e => { const b = s.getBoundingClientRect(), i = Math.round(((e.clientX - b.left) / b.width * w - 56) / (w - 74) * 15); r.value = Math.max(0, Math.min(15, i)); draw(); };
     ctl.append(read, lab); el.append(ctl, s); draw();
   };
   V['eco-yoy'] = el => {
-    const s = svg(1000, 256), D = ECO.gdp.slice(1).map((v, i) => (v / ECO.gdp[i] - 1) * 100), Y = v => 150 - v * 10.5; s.append(S('line', { x1: 0, x2: 1000, y1: 150, y2: 150, stroke: C.rule }));
-    D.forEach((v, i) => { const x = 12 + i * 66; s.append(S('rect', { x, y: Math.min(150, Y(v)), width: 44, height: Math.max(1.5, Math.abs(v) * 10.5), rx: 4, fill: v < 0 ? C.acc : C.sup }), S('text', { x: x + 22, y: v < 0 ? Y(v) + (narrow.matches ? 29 : 21) : Y(v) - 8, 'text-anchor': 'middle', 'font-size': narrow.matches ? 27 : 16 }, narrow.matches ? Math.round(v) : v.toFixed(1)), S('text', { x: x + 22, y: 250, 'text-anchor': 'middle', 'font-size': narrow.matches ? 27 : 15, style: 'fill:' + C.dim }, narrow.matches && i % 2 ? '' : '’' + (11 + i))); });
+    const s = svg(1000, z(256, 262)), nf = phone.matches ? 37 : 27, D = ECO.gdp.slice(1).map((v, i) => (v / ECO.gdp[i] - 1) * 100), Y = v => 150 - v * 10.5; s.append(S('line', { x1: 0, x2: 1000, y1: 150, y2: 150, stroke: C.rule }));
+    D.forEach((v, i) => { const x = 12 + i * 66; s.append(S('rect', { x, y: Math.min(150, Y(v)), width: 44, height: Math.max(1.5, Math.abs(v) * 10.5), rx: 4, fill: v < 0 ? C.acc : C.sup }), S('text', { x: x + 22, y: v < 0 ? Y(v) + (phone.matches ? 38 : narrow.matches ? 29 : 21) : Y(v) - 8, 'text-anchor': 'middle', 'font-size': narrow.matches ? nf : 16 }, narrow.matches ? Math.round(v) : v.toFixed(1)), S('text', { x: x + 22, y: z(250, 256), 'text-anchor': 'middle', 'font-size': narrow.matches ? nf : 15, style: 'fill:' + C.dim }, narrow.matches && i % 2 ? '' : '’' + (11 + i))); });
     el.append(s);
   };
 
@@ -215,41 +222,41 @@
     const N = [['Learning experience', 'تجربة التعلم'], ['Course quality', 'جودة المقررات'], ['Completion rate', 'معدل الإكمال'], ['First-year retention', 'بقاء طلاب السنة الأولى'], ['Professional exams', 'الاختبارات المهنية'], ['Employability', 'توظيف الخريجين'], ['Postgraduate study', 'الالتحاق بالدراسات العليا'], ['Employer rating', 'تقييم جهات التوظيف'], ['Students per teacher', 'نسبة الطلاب للأساتذة'], ['Faculty who publish', 'الأعضاء الناشرون'], ['Papers per member', 'الأبحاث لكل عضو'], ['Citations', 'الاقتباسات']], L = [tr('target met', 'محقق'), tr('below target', 'غير محقق'), tr('more than 15% off', 'فجوة تتجاوز 15%'), tr('no data', 'لا بيانات')];
     const g = H('div', 'heat'), o = H('p', 'proof1'); o.setAttribute('aria-live', 'polite'); const P = tr('ABCDEF', 'أبجدهو');
     M.forEach((r, i) => { g.append(H('span', '', tr('Program ', 'برنامج ') + P[i])); r.forEach((v, j) => { const t = `${tr('Program ', 'برنامج ') + P[i]}${tr(', ', '، ')}${tr(N[j][0], N[j][1])}${tr(': ', ': ')}${L[v]}`, b = btn('', () => { o.textContent = t; }, 'h' + v); b.setAttribute('aria-label', t); b.onpointerenter = b.onfocus = () => { o.textContent = t; }; g.append(b); }); });
-    o.textContent = tr('43 of 70 targets met. Point at a square.', 'تحقق 43 من 70 مستهدفًا. مرّر على أي مربع.'); el.append(g, o);
+    o.textContent = tr('43 of 70 targets met. ' + (touch ? 'Tap' : 'Point at') + ' a square.', 'تحقق 43 من 70 مستهدفًا. ' + (touch ? 'اضغط أي مربع.' : 'مرّر على أي مربع.')); el.append(g, o);
   };
   V['portal-finds'] = el => { const u = H('ul', 'finds'); [[tr('5:1 became a time', '5:1 تحولت إلى وقت'), '05:01:00'], [tr('A percentage above 100', 'نسبة أكبر من 100'), '> 100%'], [tr('New target below what was achieved', 'مستهدف جديد أقل من المحقق'), '96% → 80%']].forEach(([t, x]) => { const l = H('li'), c = H('b', '', x); c.dir = 'ltr'; l.append(c, H('span', '', t)); u.append(l); }); el.append(u); };
 
   /* ── Project thumbnails ─────────────────────────────────────── */
-  const thumb = (el, w, h, f, fit) => { const s = svg(w, h, { preserveAspectRatio: fit || narrow.matches ? 'xMidYMid meet' : 'xMidYMid slice' }); f(s); el.append(s); };
+  const thumb = (el, w, h, f, fit, crop) => { const s = svg(w, h, { ...(crop && phone.matches ? { viewBox: crop } : {}), preserveAspectRatio: fit || narrow.matches ? 'xMidYMid meet' : 'xMidYMid slice' }); f(s); el.append(s); };
   const R = (x, y, w, h, fill, rx = 4, o = {}) => S('rect', { x, y, width: w, height: h, rx, fill, ...o });
   V['thumb-nabd'] = el => thumb(el, 760, 310, s => {
-    [['رااائع', 1.67], ['ممتاز', 1.17], ['متعاون', .82], ['غير', -1.49], ['لا أنصح', -1.62], ['سيء', -1.81]].forEach(([t, w], i) => { const y = 42 + i * 40, l = Math.abs(w) * 84; s.append(S('text', { x: 250, y: y + 20, 'text-anchor': 'middle', 'font-size': 23, class: 'num' }, t), R(w > 0 ? 318 : 182 - l, y + 3, l, 19, w > 0 ? C.sup : C.acc, 4)); });
-    s.append(S('text', { x: 545, y: 140, 'font-size': 66, class: 'num', 'letter-spacing': '-3' }, '87.6%'), S('text', { x: 549, y: 170, 'font-size': 17, style: 'fill:' + C.dim }, tr('honest accuracy', 'الدقة الصادقة')), S('text', { x: 549, y: 213, 'font-size': 24, class: 'num', style: 'fill:' + C.dim + ';text-decoration:line-through' }, '94.3%'), S('text', { x: 632, y: 212, 'font-size': 15, style: 'fill:' + C.dim }, tr('leaked', 'مسرَّبة')));
+    [['رااائع', 1.67], ['ممتاز', 1.17], ['متعاون', .82], ['غير', -1.49], ['لا أنصح', -1.62], ['سيء', -1.81]].forEach(([t, w], i) => { const y = 42 + i * 40, l = Math.abs(w) * 84; s.append(S('text', { x: 250, y: y + 20, 'text-anchor': 'middle', 'font-size': z(23, 27), class: 'num' }, t), R(w > 0 ? 318 : 182 - l, y + 3, l, 19, w > 0 ? C.sup : C.acc, 4)); });
+    s.append(S('text', { x: 545, y: 140, 'font-size': 66, class: 'num', 'letter-spacing': '-3' }, '87.6%'), S('text', { x: 549, y: z(170, 176), 'font-size': z(17, 25), style: 'fill:' + C.dim }, tr('honest accuracy', 'الدقة الصادقة')), S('text', { x: 549, y: z(213, 222), 'font-size': z(24, 29), class: 'num', style: 'fill:' + C.dim + ';text-decoration:line-through' }, '94.3%'), S('text', { x: z(632, 645), y: z(212, 221), 'font-size': z(15, 25), style: 'fill:' + C.dim }, tr('leaked', 'مسرَّبة')));
   }, 1);
   V['thumb-exam'] = el => thumb(el, 560, 310, s => {
     const P = [[80, 70], [200, 45], [250, 150], [120, 170], [60, 260], [220, 255]], e = [[0, 1], [1, 2], [0, 3], [2, 3], [3, 4], [4, 5], [2, 5], [3, 5]], c = [0, 1, 2, 1, 0, 3];
     e.forEach(([a, b]) => s.append(S('line', { x1: P[a][0], y1: P[a][1], x2: P[b][0], y2: P[b][1], stroke: C.rule, 'stroke-width': 2 })));
-    P.forEach(([x, y], i) => s.append(S('circle', { cx: x, cy: y, r: 20, fill: i === 2 ? C.acc : C.up2, stroke: i === 2 ? C.acc : C.sup, 'stroke-width': 1.5 }), S('text', { x, y: y + 6, 'text-anchor': 'middle', 'font-size': 16, class: 'num', style: i === 2 ? 'fill:' + C.bg : '' }, c[i] + 1)));
+    P.forEach(([x, y], i) => s.append(S('circle', { cx: x, cy: y, r: 20, fill: i === 2 ? C.acc : C.up2, stroke: i === 2 ? C.acc : C.sup, 'stroke-width': 1.5 }), S('text', { x, y: y + 6, 'text-anchor': 'middle', 'font-size': 16, class: 'num', style: (i === 2 ? 'fill:' + C.bg : '') + z('', ';font-size:20px') }, c[i] + 1)));
     for (let i = 0; i < 4; i++) { s.append(R(322 + i * 54, 34, 48, 242, C.bg, 7)); }
     [[0, 48, 60], [0, 118, 38], [1, 48, 38], [1, 96, 74], [2, 48, 52, 1], [2, 110, 46], [3, 48, 88], [3, 146, 40], [0, 166, 70], [2, 166, 90]].forEach(([k, y, h, a]) => s.append(R(326 + k * 54, y, 40, h, a ? C.acc : C.up2, 5)));
   }, 1);
   V['thumb-flow'] = el => thumb(el, 560, 310, s => {
-    [[tr('Omar', 'عمر'), 41, 1.17, 1], [tr('Yusuf', 'يوسف'), 35, 1.15, 1], [tr('Priya', 'بريا'), 74, .62], [tr('Daniel', 'دانيال'), 88, .55]].forEach(([n, f, w, h], i) => { const y = 38 + i * 62; s.append(S('circle', { cx: 58, cy: y + 21, r: 21, fill: 'none', stroke: C.up2, 'stroke-width': 5 }), S('circle', { cx: 58, cy: y + 21, r: 21, fill: 'none', stroke: h ? C.acc : C.sup, 'stroke-width': 5, 'stroke-dasharray': f * 1.32 + ' 200', transform: `rotate(-90 58 ${y + 21})` }), S('text', { x: 58, y: y + 27, 'text-anchor': 'middle', 'font-size': 16, class: 'num' }, f), S('text', { x: 96, y: y + 15, 'font-size': 16 }, n), R(96, y + 25, 330, 9, C.up2), R(96, y + 25, 275 * w, 9, h ? C.acc : C.sup), S('line', { x1: 371, x2: 371, y1: y + 18, y2: y + 41, stroke: C.fg, 'stroke-width': 1.5 })); });
-    s.append(S('path', { d: 'M438 66C520 80 520 170 446 190', fill: 'none', stroke: C.fg, 'stroke-width': 1.8, 'stroke-dasharray': '5 5' }), S('path', { d: 'M458 180L445 190L460 198', fill: 'none', stroke: C.fg, 'stroke-width': 1.8 }), R(466, 108, 66, 34, C.fg, 17), S('text', { x: 499, y: 131, 'text-anchor': 'middle', 'font-size': 16, style: 'fill:' + C.bg }, tr('16h', '16 س')));
+    [[tr('Omar', 'عمر'), 41, 1.17, 1], [tr('Yusuf', 'يوسف'), 35, 1.15, 1], [tr('Priya', 'بريا'), 74, .62], [tr('Daniel', 'دانيال'), 88, .55]].forEach(([n, f, w, h], i) => { const y = 38 + i * 62; s.append(S('circle', { cx: 58, cy: y + 21, r: 21, fill: 'none', stroke: C.up2, 'stroke-width': 5 }), S('circle', { cx: 58, cy: y + 21, r: 21, fill: 'none', stroke: h ? C.acc : C.sup, 'stroke-width': 5, 'stroke-dasharray': f * 1.32 + ' 200', transform: `rotate(-90 58 ${y + 21})` }), S('text', { x: 58, y: y + z(27, 28), 'text-anchor': 'middle', 'font-size': z(16, 20), class: 'num' }, f), S('text', { x: 96, y: y + 15, 'font-size': z(16, 21) }, n), R(96, y + 25, 330, 9, C.up2), R(96, y + 25, 275 * w, 9, h ? C.acc : C.sup), S('line', { x1: 371, x2: 371, y1: y + 18, y2: y + 41, stroke: C.fg, 'stroke-width': 1.5 })); });
+    s.append(S('path', { d: 'M438 66C520 80 520 170 446 190', fill: 'none', stroke: C.fg, 'stroke-width': 1.8, 'stroke-dasharray': '5 5' }), S('path', { d: 'M458 180L445 190L460 198', fill: 'none', stroke: C.fg, 'stroke-width': 1.8 }), R(466, 108, 66, 34, C.fg, 17), S('text', { x: 499, y: z(131, 132), 'text-anchor': 'middle', 'font-size': z(16, 20), style: 'fill:' + C.bg }, tr('16h', '16 س')));
   }, 1);
   V['thumb-stc'] = el => thumb(el, 560, 310, s => {
     const X = i => i / 13 * 560, Y = v => 300 - v / 60000 * 205; [[1, C.acc], [0, C.sup]].forEach(([j, c]) => s.append(S('path', { d: area(TVALL[j], X, Y, 310), fill: c, opacity: .2 }), S('path', { d: path(TVALL[j], X, Y), fill: 'none', stroke: c, 'stroke-width': 3 })));
-    s.append(S('text', { x: 28, y: 66, 'font-size': 44, class: 'num', 'letter-spacing': '-1.5' }, tr('1M+ sessions', '+1M')), S('text', { x: 30, y: 92, 'font-size': 16, style: 'fill:' + C.dim }, tr('movies and series, month by month', 'جلسة، أفلام ومسلسلات شهريًا')));
+    s.append(S('text', { x: 28, y: 66, 'font-size': 44, class: 'num', 'letter-spacing': '-1.5' }, tr('1M+ sessions', '+1M')), S('text', { x: 30, y: z(92, 95), 'font-size': z(16, 20), style: 'fill:' + C.dim }, tr('movies and series, month by month', 'جلسة، أفلام ومسلسلات شهريًا')));
   }, 1);
   V['thumb-eco'] = el => thumb(el, 560, 310, s => {
-    const X = i => 30 + i / 15 * 395, Y = v => 290 - v / 3500 * 225; [['non', C.acc, '+111%', tr('non-oil', 'غير نفطي')], ['oil', C.sup, '+24%', tr('oil', 'نفطي')]].forEach(([k, c, t, n]) => s.append(S('path', { d: path(ECO[k], X, Y), fill: 'none', stroke: c, 'stroke-width': 3.5, 'stroke-linejoin': 'round' }), S('circle', { cx: X(15), cy: Y(ECO[k][15]), r: 6, fill: c }), S('text', { x: 442, y: Y(ECO[k][15]) + 8, 'font-size': 28, class: 'num', 'letter-spacing': '-1' }, t), S('text', { x: 443, y: Y(ECO[k][15]) + 30, 'font-size': 15, style: 'fill:' + C.dim }, n)));
-    s.append(S('text', { x: 30, y: 300, 'font-size': 14, style: 'fill:' + C.dim }, '2010'), S('text', { x: 425, y: 300, 'text-anchor': 'end', 'font-size': 14, style: 'fill:' + C.dim }, '2025'));
+    const X = i => 30 + i / 15 * 395, Y = v => 290 - v / 3500 * 225; [['non', C.acc, '+111%', tr('non-oil', 'غير نفطي')], ['oil', C.sup, '+24%', tr('oil', 'نفطي')]].forEach(([k, c, t, n]) => s.append(S('path', { d: path(ECO[k], X, Y), fill: 'none', stroke: c, 'stroke-width': 3.5, 'stroke-linejoin': 'round' }), S('circle', { cx: X(15), cy: Y(ECO[k][15]), r: 6, fill: c }), S('text', { x: 442, y: Y(ECO[k][15]) + 8, 'font-size': 28, class: 'num', 'letter-spacing': '-1' }, t), S('text', { x: 443, y: Y(ECO[k][15]) + z(30, 33), 'font-size': z(15, 21), style: 'fill:' + C.dim }, n)));
+    s.append(S('text', { x: 30, y: z(300, 302), 'font-size': z(14, 20), style: 'fill:' + C.dim }, '2010'), S('text', { x: 425, y: z(300, 302), 'text-anchor': 'end', 'font-size': z(14, 20), style: 'fill:' + C.dim }, '2025'));
   }, 1);
   V['thumb-accred'] = el => thumb(el, 760, 310, s => {
     s.append(R(40, 34, 680, 320, C.bg, 12), S('line', { x1: 210, x2: 210, y1: 34, y2: 310, stroke: C.rule }));
     [0, 1, 2].forEach(i => { if (!i) s.append(R(52, 54, 146, 38, C.up2, 8)); s.append(S('text', { x: 125, y: 79 + i * 44, 'text-anchor': 'middle', 'font-size': 16 }, tr('Program ', 'برنامج ') + 'ABC'[i])); });
-    [3, 3, 2, 1].forEach((n, i) => { const y = 76 + i * 60; s.append(S('text', { x: 236, y: y + 6, 'font-size': 17 }, [tr('Program overview', 'وصف البرنامج'), tr('Learning outcomes', 'مخرجات التعلم'), tr('Course files', 'ملفات المقررات'), tr('Assessment results', 'نتائج التقويم')][i])); for (let k = 0; k < 3; k++) s.append(R(470 + k * 52, y - 3, 46, 7, k < n ? n < 3 && k === n - 1 ? C.acc : C.sup : C.up2)); s.append(S('circle', { cx: 672, cy: y, r: 13, fill: n === 3 ? C.sup : 'none', stroke: n === 3 ? C.sup : C.rule, 'stroke-width': 1.5 })); if (n === 3) s.append(S('path', { d: `M666 ${y}l4 5 8-9`, fill: 'none', stroke: C.bg, 'stroke-width': 2.4 })); });
-  });
+    [3, 3, 2, 1].forEach((n, i) => { const y = 76 + i * 60; s.append(S('text', { x: 236, y: y + 6, 'font-size': z(17, 19) }, [tr('Program overview', 'وصف البرنامج'), tr('Learning outcomes', 'مخرجات التعلم'), tr('Course files', 'ملفات المقررات'), tr('Assessment results', 'نتائج التقويم')][i])); for (let k = 0; k < 3; k++) s.append(R(470 + k * 52, y - 3, 46, 7, k < n ? n < 3 && k === n - 1 ? C.acc : C.sup : C.up2)); s.append(S('circle', { cx: 672, cy: y, r: 13, fill: n === 3 ? C.sup : 'none', stroke: n === 3 ? C.sup : C.rule, 'stroke-width': 1.5 })); if (n === 3) s.append(S('path', { d: `M666 ${y}l4 5 8-9`, fill: 'none', stroke: C.bg, 'stroke-width': 2.4 })); });
+  }, 0, '214 34 506 262');
   V['thumb-grad'] = el => { const i = H('img'); i.src = 'assets/img/gradbase-home.webp'; i.alt = ''; i.style.cssText = 'width:100%;height:100%;object-fit:cover'; el.append(i); };
 
   /* ── About ──────────────────────────────────────────────────── */
@@ -269,7 +276,7 @@
     const hot = f => { const T = new Set, P = new Set; links.forEach(([g, t, p]) => { const o = f && f(t, p); g.classList.toggle('hot', !!o); g.classList.toggle('off', !!f && !o); if (o) { T.add(t); P.add(p); s.insertBefore(g, tg[0]); } }); tg.forEach((g, i) => { g.classList.toggle('on', !!f && T.has(i)); g.classList.toggle('off', !!f && !T.has(i)); }); pg.forEach((g, i) => { g.classList.toggle('on', !!f && P.has(i)); g.classList.toggle('off', !!f && !P.has(i)); }); };
     const wire = (g, f) => { g.onpointerenter = g.onfocus = () => hot(f); g.onpointerleave = g.onblur = () => hot(null); };
     TL.forEach(([t], i) => { const g = S('g', { tabindex: 0 }); g.append(S('circle', { cx: lx, cy: yT(i), r: 5 }), S('text', { x: lx - 15, y: yT(i) + 5, 'text-anchor': 'end' }, t)); wire(g, a => a === i); s.append(g); tg.push(g); });
-    PJ.forEach(([e, a, u], i) => { const g = S('a', { href: '#/projects/' + u }); g.append(S('circle', { cx: rx, cy: yP(i), r: 8 }), S('text', { x: rx + 18, y: yP(i) + 6, 'text-anchor': 'start', class: 'num' }, tr(e, a))); if (ar()) g.lastChild.setAttribute('direction', 'ltr'); wire(g, (_, p) => p === i); s.append(g); pg.push(g); });
+    PJ.forEach(([e, a, u], i) => { const g = S('a', { href: '#/projects/' + u }); if (touch) g.append(S('rect', { x: rx - 16, y: yP(i) - 26, width: w - rx + 16, height: 52, fill: 'transparent' })); g.append(S('circle', { cx: rx, cy: yP(i), r: 8 }), S('text', { x: rx + 18, y: yP(i) + 6, 'text-anchor': 'start', class: 'num' }, tr(e, a))); if (ar()) g.lastChild.setAttribute('direction', 'ltr'); wire(g, (_, p) => p === i); s.append(g); pg.push(g); });
     el.append(s);
   };
 
@@ -297,8 +304,8 @@
     const g = H('div', 'gantt'), ax = H('div', 'gx'), d = H('div', 'gd'), side = ar() ? 'right' : 'left', X = m => (m - T0) / (T1 - T0) * 100 + '%';
     [['Jan 2025', 'يناير 2025', 0], ['Jul', 'يوليو', 6], ['Jan 2026', 'يناير 2026', 12], ['Jul', 'يوليو', 18]].forEach(([e, a, m]) => { const s = H('span', '', tr(e, a)); s.style[side] = X(m); ax.append(s); }); g.append(ax);
     const bs = [];
-    const show = i => { bs.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); const e = E[i], l = H('div'), u = H('ul'); l.append(H('h2', '', tr(e[2], e[3])), H('p', '', tr(e[4], e[5])), H('p', '', tr(e[6], e[7]))); if (e[10]) { const a = H('a', '', tr('Open the project', 'افتح المشروع')); a.href = '#/projects/' + e[10]; l.append(a); } u.append(...(ar() && e[9] || e[8]).map(t => H('li', '', t))); d.replaceChildren(l, u); };
+    const show = i => { bs.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); const e = E[i], l = H('div'), u = H('ul'); l.append(H('h2', '', tr(e[2], e[3])), H('p', '', tr(e[4], e[5])), H('p', '', tr(e[6], e[7]))); if (e[10]) { const a = H('a', '', tr('Open the project', 'افتح المشروع')); a.href = '#/projects/' + e[10]; l.append(a); } u.append(...(ar() && e[9] || e[8]).map(t => H('li', '', t))); d.replaceChildren(l, u); if (narrow.matches) bs[i].parentNode.after(d); };
     E.forEach((e, i) => { const r = H('div', 'gr'), b = btn('', () => show(i)), w = (e[1] - e[0]) / 24; if (narrow.matches) { r.append(H('em', '', tr(e[2], e[3]))); b.setAttribute('aria-label', tr(e[2], e[3])); r.onclick = () => show(i); } else b.append(H('span', '', tr(e[2], e[3]))); b.style[side] = X(e[0]); b.style.width = w * 100 + '%'; b.className = w < .2 ? 'outl' : ''; b.onpointerenter = () => { if (matchMedia('(hover:hover)').matches) show(i); }; r.append(b); g.append(r); bs.push(b); });
-    d.setAttribute('aria-live', 'polite'); el.append(g, d); show(0);
+    d.setAttribute('aria-live', 'polite'); el.append(g); if (!narrow.matches) el.append(d); show(0);
   };
 })();
