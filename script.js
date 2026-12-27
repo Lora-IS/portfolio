@@ -40,7 +40,7 @@
     from._y = from.scrollTop; current = key;
     to.hidden = false; to.scrollTop = back ? to._y || 0 : 0;
     const p = origin || centre(section(key === 'home' || back ? was : key)); origin = null;
-    mark(key); paint(to); place(); settle(); root.dataset.at = section(key); dots.wake();
+    mark(key); paint(to); place(); settle(); if (key === 'home') dots.reset(); root.dataset.at = section(key); dots.wake();
     orbit.classList.add('moving'); clearTimeout(go.t); go.t = setTimeout(() => orbit.classList.remove('moving'), 620);
     const done = () => { views.forEach((v, k) => { if (k !== current) v.hidden = true; v.style.zIndex = ''; }); if (!back) to.querySelector('h1').focus({ preventScroll: true }); };
     if (calm.matches || !to.animate) return done();
@@ -65,6 +65,12 @@
     const href = a.getAttribute('href'), r = a.getBoundingClientRect();
     origin = e.detail ? { x: e.clientX, y: e.clientY } : { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     if (orbit.contains(a)) origin = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    /* On a phone the dots take the shape of the page you tapped, then it opens */
+    if (open && current === 'home' && orbit.contains(a) && a.dataset.nav !== 'home' && !calm.matches) {
+      const o = origin; e.preventDefault(); origin = null; pick(a); clearTimeout(pick.t);
+      pick.t = setTimeout(() => { origin = o; linked = true; fan(false); location.hash = href; }, 720);
+      return;
+    }
     linked = true; fan(false);
     if ((location.hash || '#/') === href) { linked = false; origin = null; views.get(current).scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); }
   });
@@ -84,14 +90,23 @@
     if (home) geo = { x: cx, y: cy, r };
     if (now) requestAnimationFrame(() => requestAnimationFrame(() => orbit.classList.remove('instant')));
   }
-  function fan(v) { if (v === open) return; open = v; orbit.classList.toggle('open', v); scrim.classList.toggle('on', v); fab.setAttribute('aria-expanded', v); $('#stage').inert = v; if (v) $('#fabLab').textContent = tr('Close', 'إغلاق'); else mark(current); if (small.matches) place(); if (v) setTimeout(() => orbit.querySelector('[aria-current]').focus({ preventScroll: true }), 60); }
+  function pick(a) { items.forEach(li => li.firstElementChild.classList.toggle('pick', li.firstElementChild === a)); dots.shape(a ? a.dataset.nav : 'home'); }
+  /* Slide a finger across the circles to preview each shape, lift it to open that page */
+  let held = null;
+  orbit.addEventListener('pointerdown', e => { held = open && e.pointerType !== 'mouse' && e.target.closest('li a') || null; if (held && current === 'home') pick(held); });
+  orbit.addEventListener('pointermove', e => { if (!held || current !== 'home') return; const t = doc.elementFromPoint(e.clientX, e.clientY), a = t && t.closest('#orbit li a'); if (a && !a.classList.contains('pick')) pick(a); });
+  orbit.addEventListener('pointerup', e => { if (!held) return; const t = doc.elementFromPoint(e.clientX, e.clientY), a = t && t.closest('#orbit li a'), was = held; held = null; if (a && a !== was) a.click(); else if (!a && current === 'home') pick(null); });
+  orbit.addEventListener('pointercancel', () => { held = null; if (open && current === 'home') pick(null); });
+  function fan(v) { if (v === open) return; open = v; clearTimeout(pick.t); if (!v) pick(null);
+    if (v) { const b = core.getBoundingClientRect(); scrim.style.setProperty('--hole', current === 'home' ? `circle ${Math.round(Math.min(b.width, b.height) / 2 + 10)}px at ${Math.round(b.left + b.width / 2)}px ${Math.round(b.top + b.height / 2)}px` : 'circle 0px at 0 0'); }
+    orbit.classList.toggle('open', v); scrim.classList.toggle('on', v); fab.setAttribute('aria-expanded', v); $('#stage').inert = v; if (v) $('#fabLab').textContent = tr('Close', 'إغلاق'); else mark(current); if (small.matches) place(); if (v) setTimeout(() => orbit.querySelector('[aria-current]').focus({ preventScroll: true }), 60); }
   fab.addEventListener('click', () => fan(!open)); scrim.addEventListener('click', () => fan(false));
   addEventListener('keydown', e => {
     if (e.key === 'Escape' && open) { fan(false); fab.focus(); }
     const i = items.findIndex(li => li.firstElementChild === doc.activeElement);
     if (i >= 0 && /^Arrow/.test(e.key)) { e.preventDefault(); items[(i + (/Down|Right/.test(e.key) ? 1 : 5)) % 6].firstElementChild.focus(); }
   });
-  items.forEach((li, i) => { const a = li.firstElementChild; const on = () => dots.shape(SEC[i]), off = () => dots.shape('home'); a.addEventListener('pointerenter', on); a.addEventListener('pointerleave', off); a.addEventListener('focus', on); a.addEventListener('blur', off); });
+  items.forEach((li, i) => { const a = li.firstElementChild; const on = () => dots.shape(SEC[i]), off = () => dots.shape('home'); const mouse = f => e => { if (e.pointerType === 'mouse') f(); }; a.addEventListener('pointerenter', mouse(on)); a.addEventListener('pointerleave', mouse(off)); a.addEventListener('focus', () => { if (!small.matches) on(); }); a.addEventListener('blur', () => { if (!small.matches) off(); }); });
 
   /* ── Home: 1,057 dots, one for every 100 reviews ────────────── */
   const dots = (() => {
@@ -126,7 +141,7 @@
     function text() { btn.textContent = clean ? tr('Put it back', 'أعده') : tr('Remove the leak', 'أزل التسرّب'); btn.setAttribute('aria-pressed', clean); $('#leakLab').textContent = clean ? tr('honest accuracy', 'الدقة الصادقة') : tr('too good to be true', 'أفضل من أن تُصدَّق'); $('#leakNote').textContent = clean ? tr('Every review now has to be read for what it says.', 'صار على النموذج أن يقرأ كلام النزيل نفسه.') : tr('Each dot is 100 hotel reviews. The lit 41% gave the answer away.', 'كل نقطة تمثل 100 مراجعة فندقية. والمضيئة (41%) تكشف الجواب.'); }
     btn.addEventListener('click', () => { clean = !clean; text(); wake(); cancelAnimationFrame(nr); const a = parseFloat(num.textContent), b = clean ? 87.6 : 94.3, t0 = performance.now(); (function f(t) { const q = calm.matches ? 1 : Math.min(1, Math.max(0, (t - t0) / 700)); num.textContent = (a + (b - a) * (1 - (1 - q) ** 3)).toFixed(1) + '%'; if (q < 1) nr = requestAnimationFrame(f); })(t0); });
     new ResizeObserver(() => { size(); wake(); if (current === 'home') place(true); }).observe(core);
-    return { wake, text, shape(k) { if (current !== 'home' || small.matches) return; now = k; wake(); } , reset() { now = 'home'; } };
+    return { wake, text, shape(k) { if (current !== 'home') return; now = k; wake(); } , reset() { now = 'home'; } };
   })();
 
   /* ── Certificates, from certifications.js ───────────────────── */

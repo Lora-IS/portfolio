@@ -302,10 +302,11 @@ form .btn{justify-self:start}#formNote{align-self:center;color:var(--acc);line-h
   #orbit.open li{opacity:1;visibility:visible;transition:transform .5s var(--ease),opacity .25s}
   #orbit li a{left:-28px;top:-28px;width:56px;height:56px}
   #orbit .lab{opacity:1;inset:auto;left:50%;top:calc(100% + 6px);translate:-50% 0;font-size:.84rem;color:var(--fg)}
+  #orbit li a{touch-action:none}#orbit.open li a.pick{background:var(--acc);border-color:var(--acc);color:var(--bg);scale:1.12}#orbit.open:has(.pick) li a[aria-current]:not(.pick){background:var(--up);border-color:var(--rule);color:var(--fg);scale:1}
   .ring{opacity:0;transition:opacity .25s,transform .45s var(--ease),width .45s var(--ease),height .45s var(--ease)}.open .ring{opacity:1}.ring::before{display:none}
   .fab{display:flex;align-items:center;gap:10px;pointer-events:auto;position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;height:58px;min-width:58px;padding:0 20px 0 7px;padding-inline:7px 20px;border-radius:99px;border:1px solid var(--rule);background:var(--up);cursor:pointer;box-shadow:0 10px 30px #0009;font-family:var(--d)}
   .fab b{width:44px;height:44px;border-radius:50%;background:var(--acc);color:var(--bg);display:grid;place-items:center;font:400 .92rem var(--m)}
-  .scrim{display:block;position:fixed;inset:0;background:#12140eeb;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s;z-index:9}
+  .scrim{display:block;position:fixed;inset:0;background:radial-gradient(var(--hole,circle 0px at 0 0),transparent 97%,#12140eeb);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s;z-index:9}
   .scrim.on{opacity:1;visibility:visible;transition:opacity .25s}
 }
 @media (max-width:900px){
